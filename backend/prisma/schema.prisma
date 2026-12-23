@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PEMBELI
+  PENJUAL
+  ADMIN
+}
+
+enum ListingStatus {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+  DISEMBUNYIKAN
+  TERJUAL
+}
+
+enum TransactionType {
+  JUAL
+  SEWA
+}
+
+enum PropertyType {
+  RUMAH
+  APARTEMEN
+  TANAH
+  RUKO
+}
+
+enum RentPeriod {
+  BULANAN
+  TAHUNAN
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  passwordHash String
+  whatsapp String?
+  role Role
+  isBlocked Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  favorites Favorite[]
+  listings Listing[]
+}
+
+model Listing {
+  id Int @id @default(autoincrement())
+  title String
+  description String
+  transactionType TransactionType
+  rentPeriod RentPeriod?
+  propertyType PropertyType
+  price BigInt
+  province String
+  city String
+  address String
+  landArea Int
+  buildingArea Int?
+  bedrooms Int?
+  bathrooms Int?
+  status ListingStatus @default(MENUNGGU)
+  rejectionReason String?
+  ownerId Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  photos ListingPhoto[]
+  favorites Favorite[]
+
+  @@index([status, city])
+  @@index([status, createdAt])
+}
+
+model ListingPhoto {
+  id Int @id @default(autoincrement())
+  url String
+  publicId String
+  position Int
+  listingId Int 
+  createdAt DateTime @default(now())
+
+  listing Listing @relation (fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  id Int @id @default(autoincrement())
+  userId Int
+  listingId Int
+  createdAt DateTime @default(now())
+
+  user User @relation (fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  @@unique([userId, listingId])
+}

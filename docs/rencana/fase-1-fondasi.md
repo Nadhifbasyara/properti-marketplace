@@ -81,9 +81,11 @@ test('rute tidak dikenal menjawab 404 berformat error', async () => {
     - Enum sesuai Global Constraints.
   - `tests/helpers.js`:
     - `resetDb(): Promise<void>`: menghapus semua baris (`TRUNCATE ... RESTART IDENTITY CASCADE`).
-    - `createUser(overrides?: Partial<User> & { password?: string }): Promise<User>`: default `role: 'PEMBELI'`, password `'rahasia123'`, email unik.
-  - Tes memakai `DATABASE_URL` yang menunjuk ke `properti_test` (diset di `vitest.config.js` lewat `test.env`), `fileParallelism: false`, dan `tests/setup.js` menjalankan `resetDb()` di `beforeEach`.
-  - Script npm: `db:migrate` (`prisma migrate dev`), `test` menjalankan `prisma migrate deploy` ke DB tes sebelum `vitest run`.
+    - `createUser(overrides?: Partial<User>): Promise<User>`: default `role: 'PEMBELI'`, nama `'Pengguna Tes'`, email unik (pakai penghitung), `passwordHash: 'belum-di-hash'`. (Fase 2 Task 2.1 mengganti ini dengan hash bcrypt dari opsi `password`, default `'rahasia123'`.)
+  - `vitest.config.js`: `test.env.DATABASE_URL` = `postgresql://properti:properti@localhost:5432/properti_test`, `fileParallelism: false`, `globalSetup: './tests/globalSetup.js'`, `setupFiles: ['./tests/setup.js']`.
+  - `tests/globalSetup.js`: sekali sebelum semua tes, menjalankan `npx prisma migrate deploy` (lewat `execSync` dari `node:child_process`) dengan `DATABASE_URL` tes di `env`. Cara ini lintas-OS, tanpa paket tambahan.
+  - `tests/setup.js`: `beforeEach(resetDb)` dan `afterAll(() => prisma.$disconnect())`.
+  - Script npm: `db:migrate` (`prisma migrate dev`); `test` tetap `vitest run`.
 
 - [ ] **Step 1:** Install `prisma` (dev) dan `@prisma/client`; `npx prisma init`.
 - [ ] **Step 2:** Tulis `schema.prisma` sesuai Interfaces.
