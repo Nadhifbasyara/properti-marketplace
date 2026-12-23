@@ -1,0 +1,1 @@
+ CREATE DATABASE properti_test;
