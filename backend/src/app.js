@@ -4,6 +4,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRoutes from './modules/auth/auth.routes.js';
+import usersRoutes from './modules/users/users.routes.js';
 
 export function createApp() {
     const app = express();
@@ -16,6 +17,7 @@ export function createApp() {
         });
 
         app.use('/api/auth', authRoutes);
+        app.use('/api/users', usersRoutes);
 
     app.use((req, res, next) => {
         next(new HttpError(404, 'Halaman tidak ditemukan'));

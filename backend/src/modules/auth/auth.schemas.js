@@ -10,6 +10,12 @@ export const whatsappSchema = z
     .transform(normalizeWhatsapp)
     .refine((value) => /^62\d{8,13}$/.test(value), 'Nomor WhatsApp tidak valid');
 
+export const nameSchema = z
+    .string('Nama wajib diisi')
+    .trim()
+    .min(2, 'Nama minimal 2 karakter')
+    .max(80, 'Nama maksimal 80 karakter');
+
 const emailSchema = z
     .string('Email wajib diisi')
     .trim()
@@ -17,11 +23,7 @@ const emailSchema = z
     .pipe(z.email('Email tidak valid'));
 
 const accountFields = {
-    name: z
-        .string('Nama wajib diisi')
-        .trim()
-        .min(2, 'Nama minimal 2 karakter')
-        .max(80, 'Nama maksimal 80 karakter'),
+    name: nameSchema,
     email: emailSchema,
     password: z.string('Password wajib diisi').min(8, 'Password minimal 8 karakter'),
 };
