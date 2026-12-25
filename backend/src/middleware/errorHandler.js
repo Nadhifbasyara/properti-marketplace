@@ -14,6 +14,11 @@ export function errorHandler(err, req, res, next) {
         });
     }
 
+    // Dilempar express.json() kalau body bukan JSON yang sah.
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: { message: 'Format JSON tidak valid' } });
+    }
+
     console.error(err);
     res.status(500).json({
         error: { message: 'Terjadi kesalahan pada server' },

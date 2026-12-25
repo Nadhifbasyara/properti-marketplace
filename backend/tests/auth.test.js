@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcrypt';
 import { createApp } from '../src/app.js';
+import prisma from '../src/lib/prisma.js';
 import { createUser } from './helpers.js';
 
 const pembeli = {
@@ -133,4 +134,24 @@ test('logout menghapus sesi', async () => {
   expect(logout.status).toBe(204);
   expect(me.status).toBe(401);
   expect(me.body.error.message).toBe('Silakan masuk terlebih dahulu');
+});
+
+test('me menolak user yang diblokir setelah login', async () => {
+  const agent = request.agent(createApp());
+  const { body } = await daftar(pembeli, agent);
+  await prisma.user.update({ where: { id: body.user.id }, data: { isBlocked: true } });
+
+  const me = await agent.get('/api/auth/me');
+
+  expect(me.status).toBe(403);
+});
+
+test('body JSON rusak ditolak dengan 400, bukan 500', async () => {
+  const res = await request(createApp())
+    .post('/api/auth/login')
+    .set('Content-Type', 'application/json')
+    .send('{"email": ');
+
+  expect(res.status).toBe(400);
+  expect(res.body.error.message).toBe('Format JSON tidak valid');
 });

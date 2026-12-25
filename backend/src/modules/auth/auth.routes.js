@@ -1,8 +1,7 @@
 import { Router } from 'express';
-import prisma from '../../lib/prisma.js';
-import { HttpError } from '../../lib/errors.js';
 import { toPublicUser } from '../../lib/serializers.js';
-import { clearAuthCookie, setAuthCookie, signToken, verifyToken } from '../../lib/token.js';
+import { clearAuthCookie, setAuthCookie, signToken } from '../../lib/token.js';
+import { authenticate } from '../../middleware/auth.js';
 import { loginSchema, registerSchema } from './auth.schemas.js';
 import { loginUser, registerUser } from './auth.service.js';
 
@@ -25,14 +24,8 @@ router.post('/logout', (req, res) => {
     res.status(204).end();
 });
 
-// Sementara: pengecekan ini pindah ke middleware `authenticate` di Task 2.2.
-router.get('/me', async (req, res) => {
-    const payload = verifyToken(req.cookies.token);
-    const user = payload && (await prisma.user.findUnique({ where: { id: payload.sub } }));
-    if (!user) {
-        throw new HttpError(401, 'Silakan masuk terlebih dahulu');
-    }
-    res.json({ user: toPublicUser(user) });
+router.get('/me', authenticate, (req, res) => {
+    res.json({ user: toPublicUser(req.user) });
 });
 
 export default router;
