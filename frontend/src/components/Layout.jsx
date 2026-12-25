@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import AccountMenu from './AccountMenu.jsx'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -10,11 +11,11 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-8 px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:gap-x-8">
           <Link to="/" className="text-xl font-bold text-emerald-700">
             PropertiKu
           </Link>
-          <nav className="flex gap-6">
+          <nav className="flex gap-4 sm:gap-6">
             <NavLink to="/" end className={navClass}>
               Beranda
             </NavLink>
@@ -22,8 +23,9 @@ export default function Layout() {
               Cari
             </NavLink>
           </nav>
-          {/* Tombol akun (Masuk/Daftar) diisi di Fase 2 */}
-          <div className="ml-auto" />
+          <div className="ml-auto">
+            <AccountMenu />
+          </div>
         </div>
       </header>
 
