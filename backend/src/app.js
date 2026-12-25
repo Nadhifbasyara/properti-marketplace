@@ -3,6 +3,7 @@ import { HttpError } from './lib/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import authRoutes from './modules/auth/auth.routes.js';
 
 export function createApp() {
     const app = express();
@@ -13,6 +14,8 @@ export function createApp() {
         app.get('/api/health', (req, res) => {
             res.status(200).json({ status: 'ok' });
         });
+
+        app.use('/api/auth', authRoutes);
 
     app.use((req, res, next) => {
         next(new HttpError(404, 'Halaman tidak ditemukan'));
