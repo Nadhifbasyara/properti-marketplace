@@ -1,10 +1,14 @@
 import express from "express";
 import { HttpError } from './lib/errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
 
 export function createApp() {
     const app = express();
         app.use(express.json());
+        app.use(cookieParser());
+        app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
 
         app.get('/api/health', (req, res) => {
             res.status(200).json({ status: 'ok' });
